@@ -1,5 +1,11 @@
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 // TODO. Runtime.getRuntime().exec(cmd) -> Command Injection Issue
 // 直接执行用户输入的OS Command将会给系统造成安全问题
@@ -54,5 +60,19 @@ public class JavaRuntimeExec {
         File workingDir6 = new File("/path/to/directory");
         Process process6 = Runtime.getRuntime().exec(cmd6, env6, workingDir6);
         System.out.println("Variant 6 - Exit Code: " + process6.waitFor());
+    }
+
+    // 通过ProcessBuilder来构建Process
+    public Integer runExecutableFile(Path workingDirectory, Path filterDirectory, List<String> commands)
+            throws IOException, InterruptedException {
+        ProcessBuilder processBuilder = new ProcessBuilder(commands);
+        processBuilder.directory(filterDirectory.toFile());
+        processBuilder.redirectErrorStream(true);
+
+        File redirectLogFile = Paths.get(workingDirectory.toFile().getAbsolutePath(), "redirect_log.txt").toFile();
+        processBuilder.redirectOutput(ProcessBuilder.Redirect.appendTo(redirectLogFile));
+
+        Process p = processBuilder.start();
+        return p.waitFor();
     }
 }
